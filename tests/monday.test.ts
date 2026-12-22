@@ -11,6 +11,7 @@ describe("monday column values", () => {
   });
   it("formats other column types", () => {
     expect(columnValue("status", "Sent")).toEqual({ label: "Sent" });
+    expect(columnValue("status", "x".repeat(35))).toEqual({ label: "x".repeat(30) });
     expect(columnValue("email", "a@b.co")).toEqual({ email: "a@b.co", text: "a@b.co" });
     expect(columnValue("link", "acme.com")).toEqual({ url: "https://acme.com", text: "acme.com" });
     expect(columnValue("date", "2026-11-22T10:30:00.000Z")).toEqual({ date: "2026-11-22", time: "10:30:00" });
