@@ -3,7 +3,7 @@ import { getMonday } from "./adapters";
 import type { MondayColumn } from "./adapters/types";
 import { secret, type Ctx } from "./company";
 import { toErrorInfo } from "./errors";
-import { columnValue, FIELD_SOURCE, itemUrl } from "./monday-values";
+import { boardStatus, columnValue, FIELD_SOURCE, itemUrl } from "./monday-values";
 import { MONDAY_FIELDS, TABS, type MondayField } from "./schema";
 import type { Row } from "./table";
 import { get } from "./table";
@@ -76,7 +76,8 @@ export async function syncContactToMonday(ctx: Ctx, contact: Row, event: "send" 
       missingCols.push(`${f} → ${colId}`);
       continue;
     }
-    const val = columnValue(col.type, get(contact, FIELD_SOURCE[f]));
+    const raw = get(contact, FIELD_SOURCE[f]);
+    const val = columnValue(col.type, f === "status" ? boardStatus(raw, col.labels) : raw);
     if (val !== null && val !== "") {
       values[colId] = val;
       titles[colId] = col.title;

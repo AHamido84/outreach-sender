@@ -33,20 +33,31 @@ async function gql<T>(token: string, query: string, variables: Record<string, un
   return j.data as T;
 }
 
+function statusLabels(settings = ""): string[] {
+  try {
+    return Object.values((JSON.parse(settings) as { labels?: Record<string, string> }).labels || {});
+  } catch {
+    return [];
+  }
+}
+
 export const realMonday: MondayApi = {
   async me(token) {
     const d = await gql<{ me: { name: string; account: { slug: string } } }>(token, `query { me { name account { slug } } }`);
     return { name: d.me.name, accountSlug: d.me.account.slug };
   },
   async board(token, boardId) {
-    const d = await gql<{ boards: { id: string; name: string; groups: { id: string; title: string }[]; columns: { id: string; title: string; type: string }[] }[] }>(
+    const d = await gql<{ boards: { id: string; name: string; groups: { id: string; title: string }[]; columns: { id: string; title: string; type: string; settings_str?: string }[] }[] }>(
       token,
-      `query ($ids: [ID!]) { boards(ids: $ids) { id name groups { id title } columns { id title type } } }`,
+      `query ($ids: [ID!]) { boards(ids: $ids) { id name groups { id title } columns { id title type settings_str } } }`,
       { ids: [boardId] },
     );
     const b = d.boards?.[0];
     if (!b) throw new AppError("monday_board_not_found", boardId);
-    return b as MondayBoard;
+    return {
+      ...b,
+      columns: b.columns.map(({ settings_str, ...c }) => (c.type === "status" ? { ...c, labels: statusLabels(settings_str) } : c)),
+    } as MondayBoard;
   },
   async createItem(token, boardId, groupId, name, values) {
     const d = await gql<{ create_item: { id: string } }>(

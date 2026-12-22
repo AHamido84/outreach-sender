@@ -4,7 +4,7 @@ process.env.DEMO = "1";
 
 const { loadCompany } = await import("@/lib/company");
 const { DEMO_A, getDemoStore } = await import("@/lib/demo/seed");
-const { syncContactToMonday } = await import("@/lib/monday");
+const { clearMondayCache, syncContactToMonday } = await import("@/lib/monday");
 const { demoState } = await import("@/lib/demo/fakes");
 const { TABS } = await import("@/lib/schema");
 const { get } = await import("@/lib/table");
@@ -30,5 +30,19 @@ describe("monday sync fallback", () => {
     const after = (await loadCompany(DEMO_A)).t[TABS.contacts].rows.find((x) => get(x, "ID") === "C0050")!;
     expect(get(after, "monday Item ID")).toBe(r.itemId);
     expect(get(after, "monday Status")).toMatch(/^Failed: Email:/);
+  });
+});
+
+describe("monday status labels", () => {
+  it("writes the board's Arabic label when Sent was renamed", async () => {
+    const board = demoState().boards.get("1234567890")!;
+    board.columns.push({ id: "status_ar", title: "الحالة", type: "status", labels: ["جديد", "تم الإرسال", "تم الرد"] });
+    clearMondayCache();
+    const ctx = await loadCompany(DEMO_A);
+    ctx.monday.mapping.status = "status_ar";
+    const row = ctx.t[TABS.contacts].rows.find((r) => get(r, "ID") === "C0051")!;
+    ctx.w.update(ctx.t[TABS.contacts], row, { Email: "status@x-co.com", Status: "Sent", "monday Item ID": "" });
+    const res = await syncContactToMonday(ctx, row, "send");
+    expect(board.items.get(res.itemId!)!.values.status_ar).toEqual({ label: "تم الإرسال" });
   });
 });
