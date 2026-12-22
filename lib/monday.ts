@@ -20,8 +20,6 @@ export function mondayConfig(ctx: Ctx) {
     groupId: (v["Group ID"] || "").trim(),
     createOn: (v["Create Item On"] || "first send").trim().toLowerCase(),
     updateOnReply: !/^(no|false|0|off)$/i.test((v["Update Status On Reply"] || "yes").trim()),
-    // Sheets created before this setting existed have no row for it: use the default. An empty value turns it off.
-    channelLabel: (v["Source Channel Label"] ?? "إيميل").trim(),
     slug: (v["Account Slug"] || "").trim(),
     mapping: ctx.monday.mapping as Partial<Record<MondayField, string>>,
   };
@@ -71,8 +69,6 @@ export async function syncContactToMonday(ctx: Ctx, contact: Row, event: "send" 
   const titles: Record<string, string> = {};
   const missingCols: string[] = [];
   for (const f of MONDAY_FIELDS) {
-    // The source is set once, when the item is created, so later syncs keep labels the team added on the board.
-    if (f === "source" && itemId && event !== "retry") continue;
     const colId = cfg.mapping[f];
     if (!colId) continue;
     const col = cols.find((c) => c.id === colId);
@@ -80,10 +76,7 @@ export async function syncContactToMonday(ctx: Ctx, contact: Row, event: "send" 
       missingCols.push(`${f} → ${colId}`);
       continue;
     }
-    let val = columnValue(col.type, get(contact, FIELD_SOURCE[f]));
-    if (f === "source" && col.type === "dropdown" && cfg.channelLabel) {
-      val = { labels: [...new Set([get(contact, FIELD_SOURCE[f]).trim(), cfg.channelLabel].filter(Boolean))] };
-    }
+    const val = columnValue(col.type, get(contact, FIELD_SOURCE[f]));
     if (val !== null && val !== "") {
       values[colId] = val;
       titles[colId] = col.title;

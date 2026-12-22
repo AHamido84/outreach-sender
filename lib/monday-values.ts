@@ -6,7 +6,7 @@ export function columnValue(type: string, value: string): unknown {
   switch (type) {
     case "status":
     case "color":
-      return v ? { label: v.slice(0, 40) } : null;
+      return v ? { label: v.slice(0, 30).trim() } : null; // monday status labels hold 30 characters at most
     case "date": {
       if (!v) return null;
       const d = new Date(v);
