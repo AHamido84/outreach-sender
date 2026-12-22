@@ -260,7 +260,7 @@ export const ar = {
     "Hunter Email Type": "نوع الإيميلات", "Hunter Min Confidence": "أقل نسبة ثقة %", "Outscraper API Key": "Outscraper API Key",
     "Outscraper Language": "لغة النتائج", "Outscraper Region": "كود الدولة", "Outscraper Find Emails": "ابحث عن إيميلات من مواقع الشركات",
     "Default Tags": "وسوم افتراضية للمضافين من المصادر", "Default Status": "الحالة الافتراضية",
-    "Group ID": "الجروب", "Create Item On": "إنشاء العنصر", "Update Status On Reply": "تحديث الحالة عند الرد",
+    "Group ID": "الجروب", "Create Item On": "إنشاء العنصر", "Update Status On Reply": "تحديث الحالة عند الرد", "Source Channel Label": "وسم القناة في المصدر",
     ID: "ID", "Added At": "أضيف في", Source: "المصدر", Company: "الشركة", "Contact Name": "الاسم", Title: "المسمى", Email: "الإيميل",
     Industry: "المجال", City: "المدينة", Country: "الدولة", Language: "اللغة", Tags: "الوسوم", Status: "الحالة", Step: "الخطوة",
     Version: "النسخة", "Last Sent At": "آخر إرسال", "Next Send At": "الإرسال القادم", "monday Status": "monday", Error: "الخطأ", Notes: "ملاحظات",

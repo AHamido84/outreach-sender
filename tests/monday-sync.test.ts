@@ -4,7 +4,7 @@ process.env.DEMO = "1";
 
 const { loadCompany } = await import("@/lib/company");
 const { DEMO_A, getDemoStore } = await import("@/lib/demo/seed");
-const { syncContactToMonday } = await import("@/lib/monday");
+const { clearMondayCache, syncContactToMonday } = await import("@/lib/monday");
 const { demoState } = await import("@/lib/demo/fakes");
 const { TABS } = await import("@/lib/schema");
 const { get } = await import("@/lib/table");
@@ -30,5 +30,31 @@ describe("monday sync fallback", () => {
     const after = (await loadCompany(DEMO_A)).t[TABS.contacts].rows.find((x) => get(x, "ID") === "C0050")!;
     expect(get(after, "monday Item ID")).toBe(r.itemId);
     expect(get(after, "monday Status")).toMatch(/^Failed: Email:/);
+  });
+});
+
+describe("monday source column", () => {
+  it("adds the channel label on create and leaves the source alone on later syncs", async () => {
+    const board = demoState().boards.get("1234567890")!;
+    board.columns.push({ id: "dropdown_source", title: "Source", type: "dropdown" });
+    clearMondayCache();
+    const ctx = await loadCompany(DEMO_A);
+    ctx.monday.mapping.source = "dropdown_source";
+    const row = ctx.t[TABS.contacts].rows.find((r) => get(r, "ID") === "C0051")!;
+    ctx.w.update(ctx.t[TABS.contacts], row, { Email: "source@x-co.com", Source: "Hunter", "monday Item ID": "" });
+
+    const created = await syncContactToMonday(ctx, row, "send");
+    expect(created.ok).toBe(true);
+    const item = board.items.get(created.itemId!)!;
+    expect(item.values.dropdown_source).toEqual({ labels: ["Hunter", "إيميل"] });
+
+    item.values.dropdown_source = { labels: ["edited on the board"] };
+    expect((await syncContactToMonday(ctx, row, "send")).ok).toBe(true);
+    expect(item.values.dropdown_source).toEqual({ labels: ["edited on the board"] });
+
+    ctx.monday.values["Source Channel Label"] = "";
+    ctx.w.update(ctx.t[TABS.contacts], row, { "monday Item ID": "" });
+    const plain = await syncContactToMonday(ctx, row, "send");
+    expect(board.items.get(plain.itemId!)!.values.dropdown_source).toEqual({ labels: ["Hunter"] });
   });
 });

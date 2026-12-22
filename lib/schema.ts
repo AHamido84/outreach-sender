@@ -80,6 +80,7 @@ export const MONDAY_KEYS: KvDef[] = [
   { key: "Group ID", description: "الجروب (اختياري)" },
   { key: "Create Item On", default: "first send", description: "first send / import / never" },
   { key: "Update Status On Reply", default: "yes", description: "yes / no" },
+  { key: "Source Channel Label", default: "إيميل", description: "يُضاف مع المصدر لو عمود المصدر في monday من نوع dropdown — اتركه فارغًا للإيقاف" },
   { key: "Account Slug", description: "نظام — لروابط العناصر", system: true },
 ];
 
