@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnValue, countryFromPhone } from "@/lib/monday-values";
+import { boardStatus, columnValue, countryFromPhone } from "@/lib/monday-values";
 
 describe("monday column values", () => {
   it("derives the phone country from the dialing code, or skips the column", () => {
@@ -16,5 +16,14 @@ describe("monday column values", () => {
     expect(columnValue("link", "acme.com")).toEqual({ url: "https://acme.com", text: "acme.com" });
     expect(columnValue("date", "2026-11-22T10:30:00.000Z")).toEqual({ date: "2026-11-22", time: "10:30:00" });
     expect(columnValue("numbers", "x")).toBeNull();
+  });
+});
+
+describe("boardStatus", () => {
+  it("keeps a label the board has, uses a known alias, and falls back to the status", () => {
+    expect(boardStatus("Sent", ["Sent", "تم الإرسال"])).toBe("Sent");
+    expect(boardStatus("Replied", ["تم الرد"])).toBe("تم الرد");
+    expect(boardStatus("Follow-up 1", ["تم الإرسال"])).toBe("Follow-up 1");
+    expect(boardStatus("Sent")).toBe("Sent");
   });
 });

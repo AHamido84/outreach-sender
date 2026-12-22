@@ -37,6 +37,21 @@ export function columnValue(type: string, value: string): unknown {
   }
 }
 
+/** Names a board may use for our statuses, so a label renamed to Arabic on monday keeps receiving them. */
+const STATUS_ALIASES: Record<string, string[]> = {
+  Sent: ["تم الإرسال"],
+  Replied: ["تم الرد"],
+  Bounced: ["إيميل مرتد", "مرتد"],
+  Unsubscribed: ["ألغى الاشتراك", "إلغاء الاشتراك"],
+};
+
+/** The board's own label for a contact status: the same name if the board has it, else a known alias, else the status itself. */
+export function boardStatus(status: string, labels: string[] = []): string {
+  const s = status.trim();
+  if (labels.includes(s)) return s;
+  return STATUS_ALIASES[s]?.find((a) => labels.includes(a)) || s;
+}
+
 /** Suggested monday column type when creating a missing column for a field. */
 export const FIELD_COLUMN_TYPES: Record<MondayField, { type: string; title: string }> = {
   email: { type: "email", title: "Email" },

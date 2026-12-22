@@ -36,7 +36,8 @@ export interface Inbox {
   fetchNew(cfg: ImapConfig, sinceUid: number | null, limit: number): Promise<{ messages: InboundMessage[]; lastUid: number | null }>;
 }
 
-export type MondayColumn = { id: string; title: string; type: string };
+/** `labels` is filled for status columns only. */
+export type MondayColumn = { id: string; title: string; type: string; labels?: string[] };
 export type MondayBoard = { id: string; name: string; groups: { id: string; title: string }[]; columns: MondayColumn[] };
 
 export interface MondayApi {
